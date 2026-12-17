@@ -1,47 +1,41 @@
-const cakes = [
-  {
-    id: 1,
-    name: "Chocolate Truffle",
-    price: 650,
-    weight: "1 kg",
-    category: "Chocolate"
-  },
-  {
-    id: 2,
-    name: "Black Forest",
-    price: 550,
-    weight: "1 kg",
-    category: "Classic"
-  },
-  {
-    id: 3,
-    name: "Red Velvet",
-    price: 750,
-    weight: "1 kg",
-    category: "Premium"
-  },
-  {
-    id: 4,
-    name: "Vanilla Sponge",
-    price: 400,
-    weight: "500 g",
-    category: "Classic"
-  },
-  {
-    id: 5,
-    name: "Butterscotch",
-    price: 600,
-    weight: "1 kg",
-    category: "Special"
+
+
+import Products from "../models/Products.js";
+
+
+
+async function getAllProducts(req, res) {
+
+  try {
+    const products = await Products.find();
+
+    res.status(200).json(products);
+
+  } catch (err) {
+    res.status(500).json({
+      message: "Failed to fetch cakes",
+      error: err.message
+    });
   }
-];
 
-
-const getAllProducts=(req,res)=>{
-
-
-    res.status(200).json(cakes)
 }
 
 
-export default getAllProducts;
+async function addProduct (req, res) {
+  try {
+    const product = await Products.create(req.body);
+
+    res.status(201).json({
+      message: "Product added successfully",
+      product
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      message: "Failed to add product",
+      error: err.message
+    });
+  }
+};
+
+export default { getAllProducts, addProduct };
