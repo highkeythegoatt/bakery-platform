@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors"
 import morgan from "morgan"
-import miscRouter from "./src/routes/productRoute.js";
+import productRouter from "./src/routes/productRoute.js";
 import connectDB from "./src/config/databse.js";
 const app = express();
 
@@ -16,7 +16,8 @@ app.use(morgan('dev'));
 app.use(express.json());
 
 
-app.use("/",miscRouter);
+app.use("/",productRouter);
+app.use('/uploads',express.static('uploads'))
 
 
 app.listen(5000, () => {

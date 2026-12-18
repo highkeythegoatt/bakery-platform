@@ -21,13 +21,19 @@ async function getAllProducts(req, res) {
 }
 
 
-async function addProduct (req, res) {
+async function addProduct(req, res) {
   try {
-    const product = await Products.create(req.body);
+
+    const imagePath = req.file ? `/uploads/${req.file.filename}` : "";
+
+    const newProduct = await Products.create({
+      ...req.body,
+      image: imagePath
+
+    });
 
     res.status(201).json({
       message: "Product added successfully",
-      product
     });
 
   } catch (err) {
