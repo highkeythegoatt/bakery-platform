@@ -1,12 +1,15 @@
 import app from "../../index.js";
-import productController from "../controllers/productController.js";
+import productControllers from "../controllers/productControllers.js";
+import authControllers from "../controllers/authControllers.js";
 import { Router } from "express";
 import upload from "../middlewares/multer.js";
 
 const router = Router();
 
-router.get("/products", productController.getAllProducts)
-router.post("/addproduct", upload.single("image"), productController.addProduct)
-router.get("/products/:id", productController.getProductById)
+router.post("/login", authControllers.login)
+router.post("/register", authControllers.register)
+router.get("/products", productControllers.getAllProducts)
+router.post("/addproduct", upload.single("image"), productControllers.addProduct)
+router.get("/products/:id", productControllers.getProductById)
 
 export default router;

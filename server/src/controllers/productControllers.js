@@ -22,6 +22,7 @@ async function getAllProducts(req, res) {
 
 
 async function addProduct(req, res) {
+
   let uploadedPublicId = null;
   try {
 
@@ -40,7 +41,7 @@ async function addProduct(req, res) {
       })
 
       newProduct.image = result.secure_url;
-      imagePId = result.public_id
+      newProduct.imagePId = result.public_id
       uploadedPublicId = result.public_id
 
     }
