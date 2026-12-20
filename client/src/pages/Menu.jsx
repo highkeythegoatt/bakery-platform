@@ -1,4 +1,4 @@
-import axios from "../../../server/src/api/axios.js"
+import axios from "../api/axios.js"
 import { useState, useEffect } from "react"
 import Cakecard from "../components/Cakecard.jsx";
 export default function Menu() {
@@ -11,7 +11,7 @@ export default function Menu() {
         async function fetchData() {
             try {
                 setLoading(true)
-                const response = await axios.get('/allproducts', {
+                const response = await axios.get('/products', {
 
                     headers: {
                         'Content-Type': 'application/json',

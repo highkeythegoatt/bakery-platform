@@ -17,6 +17,7 @@ app.use(express.json());
 
 
 app.use("/",productRouter);
+
 app.use('/uploads',express.static('uploads'))
 
 
