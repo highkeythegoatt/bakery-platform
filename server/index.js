@@ -4,6 +4,7 @@ import morgan from "morgan"
 import productRouter from "./src/routes/productRoute.js";
 import connectDB from "./src/config/databse.js";
 const app = express();
+import cookieParser from 'cookie-parser';
 
 
 connectDB()
@@ -16,9 +17,10 @@ app.use(morgan('dev'));
 app.use(express.json());
 
 
-app.use("/",productRouter);
+app.use(cookieParser());
+app.use("/", productRouter);
 
-app.use('/uploads',express.static('uploads'))
+app.use('/uploads', express.static('uploads'))
 
 
 app.listen(5000, () => {

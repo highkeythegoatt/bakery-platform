@@ -8,8 +8,14 @@ const router = Router();
 
 router.post("/login", authControllers.login)
 router.post("/register", authControllers.register)
+router.post("/rot-token", authControllers.rotateToken)
+router.get("/logout", authControllers.logout)
+
+
 router.get("/products", productControllers.getAllProducts)
 router.post("/addproduct", upload.single("image"), productControllers.addProduct)
 router.get("/products/:id", productControllers.getProductById)
+
+
 
 export default router;
