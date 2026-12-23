@@ -3,6 +3,8 @@ import cors from "cors"
 import morgan from "morgan"
 import productRouter from "./src/routes/productRoute.js";
 import connectDB from "./src/config/databse.js";
+
+import errorHandler from "./src/middlewares/errorHandler.js";
 const app = express();
 import cookieParser from 'cookie-parser';
 
@@ -22,6 +24,9 @@ app.use("/", productRouter);
 
 app.use('/uploads', express.static('uploads'))
 
+
+
+app.use(errorHandler)
 
 app.listen(5000, () => {
 
