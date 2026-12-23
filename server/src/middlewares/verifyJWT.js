@@ -1,25 +1,30 @@
 import config from "../config/config.js";
 import AppError from "../utils/AppError.js";
-import jwt from 'jsonwebtoken'
-function verifyJWT(req,res,next){
-   try{
-      const authHeader=req.headers.authorization;
-      if(!authHeader ){
-        throw new AppError("No token provided",401)
-      }
+import jwt from "jsonwebtoken";
 
-      const token =authHeader.split(" ")[1];
+function verifyJWT(req, res, next) {
+    try {
+        const authHeader = req.headers.authorization;
 
-      const decoded=jwt.verify(token,config.JWT_SECRET)
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+            throw new AppError("Invalid or missing authorization header", 401);
+        }
 
-      req.user=decoded;
-      next()
+        const token = authHeader.split(" ")[1];
 
+        if (!token) {
+            throw new AppError("Token missing", 401);
+        }
 
+        const decoded = jwt.verify(token, config.JWT_SECRET);
 
-   }catch(err){
-    next(err)
-   }
+        req.user = decoded;
 
+        next();
+
+    } catch (err) {
+        next(err);
+    }
 }
-export default verifyJWT
+
+export default verifyJWT;
