@@ -21,7 +21,7 @@ export default function Menu() {
 
                 console.log(response.data)
 
-                setProductData(response.data)
+                setProductData(response.data.products)
                 
 
             } catch (err) {
@@ -53,7 +53,9 @@ export default function Menu() {
 
         <div>
             {productData.map((e,idx)=>{
-                return <Cakecard key={idx} cake={e}/>
+
+                console.log(e)
+                return <Cakecard key={e._id} cake={e}/>
                 
                
             })}

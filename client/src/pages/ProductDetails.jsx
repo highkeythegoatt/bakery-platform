@@ -12,7 +12,8 @@ function ProductDetails() {
         async function fetchCake() {
             try {
                 const res = await axios.get(`/products/${id}`);
-                setCake(res.data);
+                console.log(res)
+                setCake(res.data.data);
             } catch (err) {
                 setError("Cake not found");
             } finally {
