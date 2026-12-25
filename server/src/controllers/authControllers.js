@@ -8,6 +8,12 @@ import { createHash } from 'node:crypto';
 import AppError from "../utils/AppError.js";
 
 async function register(req, res, next) {
+
+    const cookieOptions = {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+    }
     try {
         const { name, email, password } = req.body;
 
@@ -53,7 +59,7 @@ async function register(req, res, next) {
         const accessToken = jwt.sign({
             userId: user._id,
             sessionId: session._id,
-            role:user.role
+            role: user.role
         }, config.JWT_SECRET,
             {
                 expiresIn: "15m"
@@ -61,19 +67,19 @@ async function register(req, res, next) {
             })
 
         res.cookie("refreshToken", refreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "strict",
+            ...cookieOptions,
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
         res.status(201).json({
-            message: "user registered successfully",
+            message: "User registered successfully",
             user: {
-                username: user.username,
+                id: user._id,
+                username: user.name,
                 email: user.email,
-                accessToken
-            }
+
+            },
+            accessToken
         })
     } catch (err) {
         next(err);
@@ -104,12 +110,10 @@ async function login(req, res, next) {
         );
 
         if (!isPasswordValid) {
-            return res.status(401).json({
-                message: "Invalid email or password"
-            })
+            throw new AppError("Invalid email or password",401)
         }
         const refreshToken = jwt.sign({
-            id: user._id
+            userId: user._id
         }, config.JWT_SECRET,
             {
                 expiresIn: "7d"
@@ -126,28 +130,28 @@ async function login(req, res, next) {
         })
 
         const accessToken = jwt.sign({
-            id: user._id,
+            userId: user._id,
             sessionId: session._id,
-            role:user.role
+            role: user.role
         }, config.JWT_SECRET,
             {
                 expiresIn: "15m"
             }
         )
-
         res.cookie("refreshToken", refreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+            ...cookieOptions,
+            maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
+
+
         res.status(200).json({
-            success:true,
+            success: true,
             message: "Logged in successfully",
             user: {
-                role:user.role,
-                username: user.username,
+                id: user._id,
+                role: user.role,
+                name: user.name,
                 email: user.email,
             },
             accessToken,
@@ -178,9 +182,7 @@ async function rotateToken(req, res, next) {
         })
 
         if (!session) {
-            return res.status(401).json({
-                message: "No active session"
-            })
+            throw new AppError("No valid session found",401)
         }
         const user = await userModel.findById(session.userId)
 
@@ -195,7 +197,7 @@ async function rotateToken(req, res, next) {
         const newAccessToken = jwt.sign({
             userId: user._id,
             sessionId: session._id,
-            role:user.role
+            role: user.role
         }, config.JWT_SECRET,
             {
                 expiresIn: "15m"
@@ -216,17 +218,16 @@ async function rotateToken(req, res, next) {
 
 
         res.cookie("refreshToken", newRefreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "strict",
+            ...cookieOptions,
             maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         })
 
         res.status(200).json({
-            success:true,
+            success: true,
             message: "Logged in successfully",
             user: {
-                role:user.role,
+                id: user._id,
+                role: user.role,
                 username: user.username,
                 email: user.email,
             },
@@ -256,16 +257,12 @@ async function logout(req, res, next) {
 
         }
 
-        res.clearCookie("refreshToken", {
-            httpOnly: true,
-            secure: true,
-            sameSite: "strict"
-        });
+        res.clearCookie("refreshToken", cookieOptions);
 
 
         res.status(200).json({
 
-            success:true,
+            success: true,
             message: "Logged out successfully"
         })
     } catch (err) {
